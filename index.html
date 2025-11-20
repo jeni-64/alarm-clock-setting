@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>⏰ Modern Alarm Clock</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: #333;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.3);
+            width: 100%;
+            max-width: 500px;
+            padding: 40px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .container::before {
+            content: "";
+            position: absolute;
+            top: -50px;
+            right: -50px;
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        .container::after {
+            content: "";
+            position: absolute;
+            bottom: -80px;
+            left: -30px;
+            width: 250px;
+            height: 250px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.08);
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 25px;
+            color: #2c3e50;
+            position: relative;
+            z-index: 2;
+        }
+        
+        h1 i {
+            color: #e74c3c;
+            margin-right: 12px;
+        }
+        
+        .input-group {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        #alarmTime {
+            padding: 16px 20px;
+            font-size: 1.4rem;
+            border: 2px solid #3498db;
+            border-radius: 12px;
+            outline: none;
+            background: #f8f9fa;
+            width: 180px;
+            text-align: center;
+            box-shadow: 0 4px 8px rgba(52, 152, 219, 0.2);
+            transition: all 0.3s ease;
+        }
+        
+        #alarmTime:focus {
+            border-color: #2980b9;
+            box-shadow: 0 4px 12px rgba(52, 152, 219, 0.4);
+            transform: translateY(-2px);
+        }
+        
+        .btn {
+            padding: 16px 32px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 4px 10px rgba(52, 152, 219, 0.3);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(to right, #3498db, #2980b9);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: linear-gradient(to right, #2980b9, #2575fc);
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(52, 152, 219, 0.4);
+        }
+        
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+        
+        .alarm-list-container {
+            background: #f8f9fa;
+            border-radius: 16px;
+            padding: 20px;
+            margin-top: 20px;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+        
+        .alarm-list-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e9ecef;
+        }
+        
+        .alarm-list-header h2 {
+            font-size: 1.4rem;
+            color: #2c3e50;
+            font-weight: 600;
+        }
+        
+        .alarm-count {
+            background: #3498db;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+        
+        #alarmList {
+            max-height: 300px;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+        
+        #alarmList::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        #alarmList::-webkit-scrollbar-track {
+            background: #e9ecef;
+            border-radius: 10px;
+        }
+        
+        #alarmList::-webkit-scrollbar-thumb {
+            background: #3498db;
+            border-radius: 10px;
+        }
+        
+        .alarm-item {
+            background: white;
+            padding: 16px;
+            margin: 12px 0;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.08);
+            animation: fadeIn 0.4s ease forwards;
+            border-left: 4px solid #3498db;
+            transition: all 0.3s ease;
+        }
+        
+        .alarm-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .alarm-time {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #2c3e50;
+        }
+        
+        .delete-btn {
+            background: #e74c3c;
+            color: white;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+        
+        .delete-btn:hover {
+            background: #c0392b;
+            transform: scale(1.1);
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 30px 0;
+            color: #7f8c8d;
+            font-style: italic;
+        }
+        
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            color: #bdc3c7;
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        @media (max-width: 500px) {
+            .container {
+                padding: 30px 20px;
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .input-group {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            #alarmTime {
+                width: 100%;
+            }
+            
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1><i class="fas fa-clock"></i> Modern Alarm Clock</h1>
+        
+        <div class="input-group">
+            <input type="time" id="alarmTime">
+            <button class="btn btn-primary" onclick="setAlarm()">
+                <i class="fas fa-bell"></i> Set Alarm
+            </button>
+        </div>
+        
+        <div class="alarm-list-container">
+            <div class="alarm-list-header">
+                <h2>Active Alarms</h2>
+                <div class="alarm-count" id="alarmCount">0</div>
+            </div>
+            <div id="alarmList">
+                <div class="empty-state">
+                    <i class="fas fa-bell-slash"></i>
+                    <p>No alarms set yet</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let alarms = [];
+        let alarmChecker = null;
+
+        function setAlarm() {
+            const time = document.getElementById('alarmTime').value;
+            if (!time) {
+                alert("Please select a time!");
+                return;
+            }
+            if (alarms.includes(time)) {
+                alert("Alarm already set for this time!");
+                return;
+            }
+            alarms.push(time);
+            renderAlarms();
+            startAlarmChecker();
+            
+            // Reset input
+            document.getElementById('alarmTime').value = '';
+        }
+
+        function startAlarmChecker() {
+            if (alarmChecker) return; // Already running
+            alarmChecker = setInterval(() => {
+                const now = new Date().toLocaleTimeString('en-GB', { hour12: false }).substring(0, 5);
+                if (alarms.includes(now)) {
+                    // Create a more user-friendly notification
+                    const notification = document.createElement('div');
+                    notification.innerHTML = `
+                        <div style="position: fixed; top: 20px; right: 20px; background: linear-gradient(135deg, #e74c3c, #c0392b); color: white; padding: 20px; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); z-index: 1000; display: flex; align-items: center; gap: 15px; animation: fadeIn 0.5s;">
+                            <i class="fas fa-bell" style="font-size: 24px;"></i>
+                            <div>
+                                <h3 style="margin: 0; font-size: 1.2rem;">⏰ ALARM!</h3>
+                                <p style="margin: 5px 0 0; font-size: 1rem;">Time: ${now}</p>
+                            </div>
+                        </div>
+                    `;
+                    document.body.appendChild(notification);
+                    
+                    // Remove notification after 5 seconds
+                    setTimeout(() => {
+                        document.body.removeChild(notification);
+                    }, 5000);
+                }
+            }, 1000);
+        }
+
+        function renderAlarms() {
+            const list = document.getElementById('alarmList');
+            const countElement = document.getElementById('alarmCount');
+            
+            countElement.textContent = alarms.length;
+            
+            if (alarms.length === 0) {
+                list.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-bell-slash"></i>
+                        <p>No alarms set yet</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            list.innerHTML = alarms.map((time, index) => 
+                `<div class="alarm-item">
+                    <div class="alarm-time">${time}</div>
+                    <button class="delete-btn" onclick="removeAlarm(${index})">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>`
+            ).join('');
+        }
+
+        function removeAlarm(index) {
+            alarms.splice(index, 1);
+            renderAlarms();
+            if (alarms.length === 0 && alarmChecker) {
+                clearInterval(alarmChecker);
+                alarmChecker = null;
+            }
+        }
+        
+        // Initialize
+        renderAlarms();
+    </script>
+</body>
+</html>
